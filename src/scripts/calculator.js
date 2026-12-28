@@ -2,6 +2,7 @@
 // Las fórmulas y el formato son los mismos módulos que usa el build (src/domain, src/lib/present.js);
 // los textos del idioma llegan en el JSON de la página (data-calc-i18n). Aquí no hay ningún texto.
 import { createCalculator, unitSuffix } from '../lib/present.js';
+import { toInputString } from '../i18n/numbers.js';
 
 for (const root of document.querySelectorAll('[data-calculator]')) {
   const tool = root.dataset.calculator;
@@ -13,6 +14,7 @@ for (const root of document.querySelectorAll('[data-calculator]')) {
   const panels = [...root.querySelectorAll('[role=tabpanel]')];
   const $ = (sel) => root.querySelector(sel);
   const err = $('[data-err]');
+  const copyBtn = $('[data-copy]');
   let mode = Number(root.dataset.mode || 0);
 
   const read = () => {
@@ -47,12 +49,15 @@ for (const root of document.querySelectorAll('[data-calculator]')) {
     $('[data-main]').textContent = '—';
     $('[data-lines]').textContent = '';
     $('[data-note]').textContent = calc.t('common.checkData');
+    $('[data-assumption]').textContent = '';
+    if (copyBtn) copyBtn.disabled = true;
     renderBar([]);
   };
 
   const calculate = () => {
     const r = calc.compute(tool, mode, read());
     if (!r.ok) return showError(r.error);
+    if (copyBtn) copyBtn.disabled = false;
     err.hidden = true;
     err.textContent = '';
     $('[data-label]').textContent = r.label;
@@ -119,7 +124,6 @@ for (const root of document.querySelectorAll('[data-calculator]')) {
   }
 
   // Copiar el resultado (texto plano: etiqueta, cifra principal y desglose). Los textos del botón vienen del idioma.
-  const copyBtn = $('[data-copy]');
   if (copyBtn) {
     const labelEl = copyBtn.querySelector('[data-copy-label]');
     const ui = content.ui ?? {};
@@ -135,6 +139,7 @@ for (const root of document.querySelectorAll('[data-calculator]')) {
     };
     copyBtn.hidden = !navigator.clipboard;
     copyBtn.addEventListener('click', async () => {
+      if (copyBtn.disabled) return;
       try { await navigator.clipboard.writeText(lastText()); flash(ui.copied); } catch { flash(ui.copyFailed); }
     });
   }
@@ -142,14 +147,15 @@ for (const root of document.querySelectorAll('[data-calculator]')) {
   // Permite cargar un segundo caso de prueba verificable sin registrar datos ni servicios externos.
   const exampleBtn = $('[data-example]');
   if (exampleBtn) {
+    exampleBtn.hidden = false;
     exampleBtn.addEventListener('click', () => {
-      let example;
-      try { example = JSON.parse(exampleBtn.dataset.exampleValues); } catch { return; }
-      if (!example || !Number.isInteger(example.mode) || !panels[example.mode]) return;
-      select(example.mode, false);
+      let values;
+      try { values = JSON.parse(exampleBtn.dataset.exampleValues)[mode]; } catch { return; }
+      if (!values) return;
       for (const el of panels[mode].querySelectorAll('[data-key]')) {
-        if (!Object.hasOwn(example.values, el.dataset.key)) continue;
-        const value = String(example.values[el.dataset.key]);
+        if (!Object.hasOwn(values, el.dataset.key)) continue;
+        const raw = values[el.dataset.key];
+        const value = typeof raw === 'number' ? toInputString(raw, content.code) : String(raw);
         if (el.tagName === 'SELECT' && ![...el.options].some((option) => option.value === value)) continue;
         el.value = value;
       }

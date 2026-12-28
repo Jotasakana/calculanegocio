@@ -2,7 +2,9 @@
 import { createCalculator } from '../src/lib/present.js';
 import { TRY_EXAMPLES } from '../src/data/tryExamples.js';
 import { TOOL_REGISTRY } from '../src/domain/registry.js';
-import { parseDecimal } from '../src/i18n/numbers.js';
+import { buildContext } from '../src/lib/context.js';
+import { publishedLocales } from '../src/i18n/publish.js';
+import { parseDecimal, toInputString } from '../src/i18n/numbers.js';
 import es from '../src/locales/es/index.js';
 
 const calc = createCalculator(es, 'EUR');
@@ -211,19 +213,27 @@ check('varias líneas: dos líneas cuadran', String(toCents(line(twoLines, 'Base
 check('varias líneas: cantidad negativa', ml({ qty2: '-1' }).error, 'Los importes y porcentajes no pueden ser negativos.');
 
 
-// Los ocho casos interactivos deben corresponder a modos/campos reales y calcular sin error.
-for (const [id, example] of Object.entries(TRY_EXAMPLES)) {
-  const definition = TOOL_REGISTRY[id];
-  check('ejemplo válido: ' + id, Boolean(definition), 'true');
-  if (!definition) continue;
-  const fields = definition.modes[example.mode];
-  check('modo válido: ' + id, Boolean(fields), 'true');
-  if (!fields) continue;
-  const keys = new Set(fields.map((f) => f.key));
-  check('campos válidos: ' + id, Object.keys(example.values).every((key) => keys.has(key)), 'true');
-  const out = run(id, example.mode, example.values);
-  check('resultado numérico: ' + id, out.ok, 'true');
+// Cada modo tiene un ejemplo completo y reproducible en los seis idiomas.
+for (const locale of publishedLocales()) {
+  const ctx = buildContext(locale);
+  for (const [id, definition] of Object.entries(TOOL_REGISTRY)) {
+    const examples = TRY_EXAMPLES[id];
+    const tool = ctx.toolById[id];
+    if (!tool) continue;
+    check(`${locale}/${id}: modos cubiertos`, examples?.length, String(definition.modes.length));
+    const calculator = ctx.calculator(tool.currencyFixed ? tool.currency : ctx.defaultCurrency);
+    for (const [mode, fields] of definition.modes.entries()) {
+      const values = examples[mode];
+      check(`${locale}/${id}/${mode}: campos completos`, Object.keys(values).sort().join(','), fields.map(f => f.key).sort().join(','));
+      const raw = Object.fromEntries(Object.entries(values).map(([k, v]) => [k, typeof v === 'number' ? toInputString(v, locale) : v]));
+      const out = calculator.compute(id, mode, raw);
+      check(`${locale}/${id}/${mode}: ejemplo válido`, out.ok, 'true');
+    }
+  }
 }
+check('IVA inverso ejemplo', line(run('iva', 1, TRY_EXAMPLES.iva[1]), 'Base imponible'), '200,00 €');
+check('descuento ejemplo', run('descuento', 0, TRY_EXAMPLES.descuento[0]).main, '190,00 €');
+check('margen precio ejemplo', run('margen', 1, TRY_EXAMPLES.margen[1]).main, '80,00 €');
 
 console.log(fails ? `\n${fails} de ${total} comprobaciones FALLAN` : `OK · ${total} comprobaciones de fórmulas superadas`);
 process.exit(fails ? 1 : 0);

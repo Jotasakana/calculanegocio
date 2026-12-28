@@ -7,7 +7,7 @@ import Icon from './Icon.astro';
 const { ctx, tool, formulaLink = false } = Astro.props;
 const { ui, content } = ctx;
 import { TRY_EXAMPLES } from '../data/tryExamples.js';
-const example = TRY_EXAMPLES[tool.id];
+const examples = TRY_EXAMPLES[tool.id];
 // Fiscales: moneda fija del mercado. Universales: la del idioma, o ninguna, y la persona puede elegirla.
 const currency = tool.currencyFixed ? tool.currency : ctx.defaultCurrency;
 const calc = ctx.calculator(currency);
@@ -53,7 +53,7 @@ const selectLabels = content.selectOptions ?? {};
     ))}
     <div class="error" data-err role="alert" hidden></div>
     <div class="panel-actions">
-      {example && <button class="btn btn-ghost example-btn" type="button" data-example data-example-values={JSON.stringify(example)}>{ui.tool.tryExample}</button>}
+      {examples && <button class="btn btn-ghost example-btn" type="button" data-example hidden data-example-values={JSON.stringify(examples)}>{ui.tool.tryExample}</button>}
       <button class="btn btn-line" type="button" data-reset>{ui.tool.reset}</button></div>
     <noscript><p class="noscript-note">{ui.tool.noscript}</p></noscript>
   </div>
