@@ -135,9 +135,9 @@ export const tools = {
   iva: {
     title: 'Calculadora de base imponible',
     menuTitle: 'Base imponible e IVA',
-    metaTitle: 'Calculadora de base imponible: añadir y quitar IVA',
+    metaTitle: 'Calculadora de base de IVA: sacar la base imponible',
     metaDescription:
-      'Calcula la base imponible a partir de un total con IVA, añade IVA a una base o desglosa una factura con varias líneas. Con ejemplos resueltos. Gratis.',
+      '¿Cuál es la base del IVA? Saca la base imponible de un total con IVA, calcula la cuota o desglosa una factura con varias líneas. Gratis.',
     kicker: 'FACTURACIÓN',
     desc: 'Obtén el IVA y el total a partir de la base, o averigua la base imponible cuando el importe ya incluye IVA.',
     tileText: 'Añade o quita IVA y revisa el desglose de importes.',

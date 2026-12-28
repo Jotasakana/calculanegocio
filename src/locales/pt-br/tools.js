@@ -195,9 +195,9 @@ export const tools = {
   descuento: {
     title: 'Calculadora de descontos e preço final',
     menuTitle: 'Descontos e preço final',
-    metaTitle: 'Calculadora de descontos sucessivos e preço final',
+    metaTitle: 'Calculadora de desconto: preço final e cupom',
     metaDescription:
-      'Calcule o preço final após um ou dois descontos sucessivos, a economia total e o desconto efetivo. Com fórmulas e exemplos resolvidos. Grátis.',
+      'Calcule o preço final com desconto e cupom sucessivo, veja a economia e descubra o percentual real de desconto. Com exemplo em reais.',
     kicker: 'MARGENS E PREÇOS',
     desc: 'Aplique um ou dois descontos sucessivos e veja o preço final, a economia e o desconto efetivo, sem somar percentuais por engano.',
     tileText: 'Calcule o preço final, a economia e o desconto real de uma ou duas reduções.',

@@ -198,9 +198,9 @@ export const tools = {
   descuento: {
     title: 'Discount and final price calculator',
     menuTitle: 'Discounts and final price',
-    metaTitle: 'Successive discounts and final price calculator',
+    metaTitle: 'Discount calculator: final price and 2 discounts',
     metaDescription:
-      'Work out the final price after one or two successive discounts, the total saving and the effective discount. With formulas and worked examples. Free.',
+      'Enter the original price and one or two discounts to see your final price, total savings and real effective discount. Includes a coupon example.',
     kicker: 'MARGINS AND PRICING',
     desc: 'Apply one or two successive discounts and get the final price, the saving and the effective discount, without adding percentages by mistake.',
     tileText: 'Work out the final price, the saving and the real discount of one or two markdowns.',
