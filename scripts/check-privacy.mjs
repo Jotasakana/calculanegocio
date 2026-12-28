@@ -52,6 +52,7 @@ let htmlCount = 0;
 for (const f of walk(dist).filter((f) => /\.(html|js|css)$/.test(f))) {
   htmlCount += f.endsWith('.html') ? 1 : 0;
   const text = fs.readFileSync(f, 'utf8');
+  if (process.env.SITE_INDEXABLE === 'false' && text.includes(ADS_URL)) bad(`${rel(f)}: la demo no debe cargar AdSense`);
   for (const [re, label] of FORBIDDEN.slice(0, 1).concat(FORBIDDEN.slice(3))) if (re.test(text) && !(allowAdsenseScript(rel(f), text) && label === 'servicio de publicidad o analítica')) bad(`${rel(f)}: contiene ${label}`);
   if (/\.html$/.test(f)) for (const m of text.matchAll(/<(?:script|link|img|iframe)\b[^>]*\b(?:src|href)=["'](https?:)?\/\/[^"']+["']/gi)) {
     if (/rel=["'](canonical|alternate)/.test(m[0])) continue;
@@ -63,5 +64,5 @@ for (const f of walk(dist).filter((f) => /\.(html|js|css)$/.test(f))) {
 if (LEGAL.status === 'final' && !LEGAL.email.verified) bad('legal.js: no se puede marcar como "final" con el correo sin verificar');
 if (!LEGAL.email.verified && !/^[^@\s]+@calculanegocio\.com$/.test(LEGAL.email.address)) bad('legal.js: dirección de correo inesperada');
 
-console.log(problems.length ? 'PROBLEMAS:\n - ' + problems.join('\n - ') : `OK · privacidad: sin cookies, almacenamiento ni recursos de terceros${htmlCount ? ` (dist/: ${htmlCount} páginas revisadas)` : ' (dist/ no compilado: solo código fuente)'}`);
+console.log(problems.length ? 'PROBLEMAS:\n - ' + problems.join('\n - ') : `OK · controles estáticos de privacidad (se admite etiqueta oficial AdSense; CMP aún pendiente)${htmlCount ? ` (dist/: ${htmlCount} páginas revisadas)` : ' (dist/ no compilado: solo código fuente)'}`);
 process.exit(problems.length ? 1 : 0);

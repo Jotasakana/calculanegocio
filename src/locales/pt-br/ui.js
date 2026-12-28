@@ -222,6 +222,7 @@ export const ui = {
     panelTitle: 'Digite seus dados',
     panelLead: 'Altere os valores e o resultado será atualizado.',
     modesLabel: 'Tipo de cálculo',
+    tryExample: 'Testar outro exemplo',
     reset: 'Restaurar valores',
     copy: 'Copiar resultado',
     copied: 'Copiado',

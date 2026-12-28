@@ -6,6 +6,8 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import { TRY_EXAMPLES } from '../src/data/tryExamples.js';
+import { toInputString } from '../src/i18n/numbers.js';
 import { buildContext } from '../src/lib/context.js';
 import { routeTable } from '../src/i18n/routes.js';
 import { publishedLocales } from '../src/i18n/publish.js';
@@ -117,6 +119,31 @@ try {
     await page.fill('[data-catalog-search]', qMargin);
     ok((await count()) > 0, `catálogo: la búsqueda «${qMargin}» no encuentra nada`);
     ok(errs.length === 0, `portada: errores de JavaScript: ${errs.join(' | ')}`);
+    await page.close();
+  }
+
+  // Ejemplos, errores y restablecimiento: cada modo de las ocho calculadoras.
+  for (const tool of ctx.tools) {
+    const page = await browser.newPage();
+    await page.route('https://pagead2.googlesyndication.com/**', route => route.abort());
+    await page.goto(base + tool.path, { waitUntil: 'networkidle' });
+    const root = page.locator(`[data-calculator="${tool.id}"]`);
+    const calculator = ctx.calculator(tool.currencyFixed ? tool.currency : ctx.defaultCurrency);
+    for (const [mode, values] of TRY_EXAMPLES[tool.id].entries()) {
+      await root.locator('[role=tab]').nth(mode).click();
+      const panel = root.locator('[role=tabpanel]:not([hidden])');
+      await panel.locator('input[data-key]').first().fill('invalid');
+      ok(await root.locator('[data-err]').isVisible(), `${tool.id}/${mode}: error invisible`);
+      ok(await root.locator('[data-copy]').isDisabled(), `${tool.id}/${mode}: permite copiar error`);
+      await root.locator('[data-example]').click();
+      const raw = Object.fromEntries(Object.entries(values).map(([k, v]) => [k, typeof v === 'number' ? toInputString(v, locale) : v]));
+      const expected = calculator.compute(tool.id, mode, raw);
+      ok(await root.locator('[role=tab]').nth(mode).getAttribute('aria-selected') === 'true', `${tool.id}/${mode}: ejemplo cambia de modo`);
+      ok(await root.locator('[data-main]').textContent() === expected.main, `${tool.id}/${mode}: resultado de ejemplo incorrecto`);
+      ok(!await root.locator('[data-copy]').isDisabled(), `${tool.id}/${mode}: copia sigue deshabilitada`);
+      await root.locator('[data-reset]').click();
+      ok(await root.locator('[data-main]').textContent() === calculator.compute(tool.id, mode, calculator.defaults(tool.id, mode)).main, `${tool.id}/${mode}: restablecimiento incorrecto`);
+    }
     await page.close();
   }
 

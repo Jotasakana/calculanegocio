@@ -222,6 +222,7 @@ export const ui = {
     panelTitle: 'Introduce tus datos',
     panelLead: 'Modifica los importes y el resultado se actualizará.',
     modesLabel: 'Tipo de cálculo',
+    tryExample: 'Probar otro ejemplo',
     reset: 'Restablecer valores',
     copy: 'Copiar resultado',
     copied: 'Copiado',

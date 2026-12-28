@@ -222,6 +222,7 @@ export const ui = {
     panelTitle: 'Zahlen eingeben',
     panelLead: 'Ändern Sie die Beträge, und das Ergebnis wird aktualisiert.',
     modesLabel: 'Art der Berechnung',
+    tryExample: 'Weiteres Beispiel testen',
     reset: 'Werte zurücksetzen',
     copy: 'Ergebnis kopieren',
     copied: 'Kopiert',
