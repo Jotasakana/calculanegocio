@@ -139,6 +139,24 @@ for (const root of document.querySelectorAll('[data-calculator]')) {
     });
   }
 
+  // Permite cargar un segundo caso de prueba verificable sin registrar datos ni servicios externos.
+  const exampleBtn = $('[data-example]');
+  if (exampleBtn) {
+    exampleBtn.addEventListener('click', () => {
+      let example;
+      try { example = JSON.parse(exampleBtn.dataset.exampleValues); } catch { return; }
+      if (!example || !Number.isInteger(example.mode) || !panels[example.mode]) return;
+      select(example.mode, false);
+      for (const el of panels[mode].querySelectorAll('[data-key]')) {
+        if (!Object.hasOwn(example.values, el.dataset.key)) continue;
+        const value = String(example.values[el.dataset.key]);
+        if (el.tagName === 'SELECT' && ![...el.options].some((option) => option.value === value)) continue;
+        el.value = value;
+      }
+      calculate();
+    });
+  }
+
   const reset = $('[data-reset]');
   if (reset) {
     reset.addEventListener('click', () => {

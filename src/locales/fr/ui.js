@@ -222,6 +222,7 @@ export const ui = {
     panelTitle: 'Saisissez vos chiffres',
     panelLead: 'Modifiez les montants et le résultat se met à jour.',
     modesLabel: 'Type de calcul',
+    tryExample: 'Essayer un autre exemple',
     reset: 'Réinitialiser les valeurs',
     copy: 'Copier le résultat',
     copied: 'Copié',

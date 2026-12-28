@@ -1,6 +1,6 @@
 // Preparación técnica para una futura CMP (plataforma de gestión del consentimiento). Solo se usa en el build.
 //
-// ESTADO ACTUAL: no hay CMP. El sitio no instala cookies ni scripts de terceros, por lo que no hay nada que consentir.
+// ESTADO ACTUAL: no hay CMP; el layout carga una etiqueta de AdSense para verificación.\n// IMPORTANTE: esta etiqueta contacta con un tercero y debe revisarse su tratamiento\n// de datos y el consentimiento aplicable antes de habilitar publicidad.
 // NO se incluye ninguna CMP propia ni se declara que exista una certificada.
 //
 // Para activar una CMP certificada por Google (compatible con TCF) en el futuro, ver docs/CMP-GOOGLE-TCF.md:

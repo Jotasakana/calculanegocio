@@ -222,6 +222,7 @@ export const ui = {
     panelTitle: 'Enter your figures',
     panelLead: 'Change the amounts and the result updates.',
     modesLabel: 'Type of calculation',
+    tryExample: 'Try another example',
     reset: 'Reset values',
     copy: 'Copy result',
     copied: 'Copied',

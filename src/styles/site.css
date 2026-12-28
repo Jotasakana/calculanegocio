@@ -152,6 +152,8 @@ body{overflow-wrap:break-word}
 .error[hidden]{display:none}
 .noscript-note{margin-block-start:14px;font-size:13px;color:var(--muted)}
 .panel-actions{margin-block-start:18px;display:flex;gap:10px;flex-wrap:wrap}
+.panel-actions .example-btn{background:var(--brand-soft);border:1px solid var(--brand);color:var(--brand-d);font-weight:700}
+.panel-actions .example-btn:hover,.panel-actions .example-btn:focus-visible{background:var(--brand);color:#fff}
 
 .results{background:var(--ink);color:#fff;padding:30px 32px;display:flex;flex-direction:column;min-inline-size:0}
 .resultlabel{color:#b7c4d3;font-size:12.5px;text-transform:uppercase;letter-spacing:.08em;font-weight:700}
