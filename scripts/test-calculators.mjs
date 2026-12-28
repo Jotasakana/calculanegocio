@@ -1,5 +1,7 @@
 // Pruebas de las fórmulas con los ejemplos resueltos de las explicaciones editoriales.
 import { createCalculator } from '../src/lib/present.js';
+import { TRY_EXAMPLES } from '../src/data/tryExamples.js';
+import { TOOL_REGISTRY } from '../src/domain/registry.js';
 import { parseDecimal } from '../src/i18n/numbers.js';
 import es from '../src/locales/es/index.js';
 
@@ -208,6 +210,20 @@ check('varias líneas: dos líneas', twoLines.ok, 'true');
 check('varias líneas: dos líneas cuadran', String(toCents(line(twoLines, 'Base imponible')) + toCents(line(twoLines, 'IVA'))), String(toCents(twoLines.main)));
 check('varias líneas: cantidad negativa', ml({ qty2: '-1' }).error, 'Los importes y porcentajes no pueden ser negativos.');
 
+
+// Los ocho casos interactivos deben corresponder a modos/campos reales y calcular sin error.
+for (const [id, example] of Object.entries(TRY_EXAMPLES)) {
+  const definition = TOOL_REGISTRY[id];
+  check('ejemplo válido: ' + id, Boolean(definition), 'true');
+  if (!definition) continue;
+  const fields = definition.modes[example.mode];
+  check('modo válido: ' + id, Boolean(fields), 'true');
+  if (!fields) continue;
+  const keys = new Set(fields.map((f) => f.key));
+  check('campos válidos: ' + id, Object.keys(example.values).every((key) => keys.has(key)), 'true');
+  const out = run(id, example.mode, example.values);
+  check('resultado numérico: ' + id, out.ok, 'true');
+}
 
 console.log(fails ? `\n${fails} de ${total} comprobaciones FALLAN` : `OK · ${total} comprobaciones de fórmulas superadas`);
 process.exit(fails ? 1 : 0);
